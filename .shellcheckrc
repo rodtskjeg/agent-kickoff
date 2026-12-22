@@ -1,0 +1,3 @@
+# SC2016: jq filters and literal `$skill` text are meant to be single-quoted.
+# SC2094: the snippet append reads the template, not the target file.
+disable=SC2016,SC2094
