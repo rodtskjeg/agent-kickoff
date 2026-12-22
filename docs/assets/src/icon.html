@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>agent-kickoff icon</title>
+<!-- Source of .claude-plugin/icon.png (512x512). Render: see docs/assets/src/render.sh -->
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:512px; height:512px; background:transparent; }
+  .tile { position:absolute; inset:0; border-radius:112px;
+          background:radial-gradient(circle at 28% 22%,#2a2117 0%,#0d1117 62%);
+          border:6px solid #262d38; overflow:hidden; }
+  .tile::after { content:""; position:absolute; width:360px; height:360px; left:-90px; top:-120px; border-radius:50%;
+          background:radial-gradient(circle,rgba(255,138,61,.35),transparent 65%); }
+  .mark { position:absolute; left:0; right:0; top:104px; text-align:center; z-index:1;
+          font:800 250px/1 "SF Mono",Menlo,monospace; letter-spacing:-.02em; }
+  .mark .a { color:#7dd3fc; } .mark .b { color:#ff8a3d; }
+  .cursor { position:absolute; z-index:1; left:150px; right:150px; bottom:96px; height:22px; border-radius:11px; background:#e6edf3; opacity:.9; }
+</style></head>
+<body><div class="tile"></div><div class="mark"><span class="a">&gt;</span><span class="b">?</span></div><div class="cursor"></div></body></html>

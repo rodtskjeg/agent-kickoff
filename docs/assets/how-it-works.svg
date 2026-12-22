@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img" aria-labelledby="t d">
+  <title id="t">How agent-kickoff works</title>
+  <desc id="d">A new session runs the session hook, which routes the task: new repos get the kickoff skill, unclear tasks get the brief skill and a SPEC.md, bugs and clear tasks go straight to reproduce, test and fix. Every path ends with a fresh-session review and real checks.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <style>
+      .bg{fill:#0d1117}
+      .box{fill:#161b22;stroke:#30363d;stroke-width:1.5}
+      .hot{fill:#1f1a14;stroke:#ff8a3d;stroke-width:1.5}
+      .cool{fill:#111d26;stroke:#7dd3fc;stroke-width:1.5}
+      .pill{fill:#0d1117;stroke:#30363d;stroke-width:1.2}
+      .h{font:700 17px -apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif;fill:#e6edf3}
+      .s{font:400 14px -apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif;fill:#a8b3bf}
+      .c{font:600 15px ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+      .o{fill:#ff8a3d}.b{fill:#7dd3fc}.g{fill:#56d364}
+      .q{font:600 13px -apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif;fill:#c9d1d9}
+      .ln{stroke:#8b949e;stroke-width:1.6;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="1000" height="470" rx="18"/>
+
+  <!-- start + hook -->
+  <rect class="box" x="24" y="190" width="150" height="84" rx="12"/>
+  <text class="h" x="99" y="224" text-anchor="middle">New session</text>
+  <text class="s" x="99" y="248" text-anchor="middle">startup or /clear</text>
+  <path class="ln" d="M174 232 H206" marker-end="url(#a)"/>
+
+  <rect class="hot" x="210" y="172" width="196" height="120" rx="12"/>
+  <text class="h" x="308" y="202" text-anchor="middle">Session hook</text>
+  <text class="s" x="308" y="226" text-anchor="middle">names the task type</text>
+  <text class="s" x="308" y="247" text-anchor="middle">suggests the workflow</text>
+  <text class="s" x="308" y="268" text-anchor="middle">model + effort line</text>
+
+  <!-- branches -->
+  <path class="ln" d="M406 232 H430 V80 H450" marker-end="url(#a)"/>
+  <path class="ln" d="M430 232 H450" marker-end="url(#a)"/>
+  <path class="ln" d="M430 232 V384 H450" marker-end="url(#a)"/>
+
+  <!-- lane A: new repo -> kickoff -->
+  <rect class="pill" x="452" y="62" width="120" height="36" rx="18"/>
+  <text class="q" x="512" y="85" text-anchor="middle">new repo?</text>
+  <path class="ln" d="M572 80 H592" marker-end="url(#a)"/>
+  <rect class="cool" x="596" y="40" width="380" height="80" rx="12"/>
+  <text class="c b" x="616" y="70">kickoff</text>
+  <text class="s" x="616" y="95">repo scan → 2-3 question rounds → workflow</text>
+  <text class="s" x="616" y="113">table with real commands → setup → mark done</text>
+
+  <!-- lane B: unclear task -> brief -> build -->
+  <rect class="pill" x="452" y="214" width="120" height="36" rx="18"/>
+  <text class="q" x="512" y="237" text-anchor="middle">unclear task?</text>
+  <path class="ln" d="M572 232 H592" marker-end="url(#a)"/>
+  <rect class="cool" x="596" y="192" width="170" height="80" rx="12"/>
+  <text class="c b" x="616" y="222">brief</text>
+  <text class="s" x="616" y="246">interview →</text>
+  <text class="s" x="616" y="264">SPEC.md</text>
+  <path class="ln" d="M766 232 H788" marker-end="url(#a)"/>
+  <rect class="box" x="792" y="192" width="184" height="80" rx="12"/>
+  <text class="h" x="812" y="222">Fresh session</text>
+  <text class="s" x="812" y="246">plan → tests first</text>
+  <text class="s" x="812" y="264">→ build</text>
+
+  <!-- lane C: bug / clear -->
+  <rect class="pill" x="452" y="366" width="120" height="36" rx="18"/>
+  <text class="q" x="512" y="389" text-anchor="middle">bug / clear?</text>
+  <path class="ln" d="M572 384 H592" marker-end="url(#a)"/>
+  <rect class="box" x="596" y="344" width="380" height="80" rx="12"/>
+  <text class="h" x="616" y="374">Straight to work</text>
+  <text class="s" x="616" y="398">bug: reproduce → failing test → root cause → fix</text>
+  <text class="s" x="616" y="416">trivial: just do it, state assumptions</text>
+
+  <!-- footer -->
+  <text class="s" x="24" y="455"><tspan class="g">✓</tspan> Every path ends the same way: review in a session that didn't write the code, run the checks, show the output, say what wasn't verified.</text>
+</svg>
