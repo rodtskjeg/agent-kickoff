@@ -1,0 +1,179 @@
+<p align="center">
+  <img src="docs/assets/cover.png" alt="agent-kickoff: your coding agent interviews you before it builds" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/rodtskjeg/agent-kickoff/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rodtskjeg/agent-kickoff/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-ff8a3d">
+  <img alt="Works with Codex" src="https://img.shields.io/badge/OpenAI_Codex-supported-7dd3fc">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent_Skills-SKILL.md-56d364">
+</p>
+
+<p align="center">
+  <b>Your coding agent interviews you before it builds, and picks the right workflow for every task.</b><br>
+  Project onboarding, task briefs and a session-start workflow router for <b>Claude Code</b> and <b>OpenAI Codex</b>.
+</p>
+
+---
+
+Coding agents fail in predictable ways: they start building before the goal is clear, they guess at
+commands the repo already documents, and they call work "done" without running anything.
+**agent-kickoff** builds the fix into your agent:
+
+- 🧭 **Every session starts with a plan.** A session hook asks the agent to name the task type, suggest the
+  matching workflow, and recommend a model and effort level, before it touches code.
+- 🗺️ **New repo? Get onboarded.** `kickoff` scans the repo, asks you a few short questions, and gives you a
+  workflow table with *this repo's* real test, lint and build commands.
+- 📝 **Unclear task? Get a brief.** `brief` interviews you until there is a goal, a scope and a runnable
+  "done" check, then writes `SPEC.md` and hands over to plan → tests → build.
+- 🔒 **Hard rules stay hard.** Optional deny rules block reading `.env` files and force-pushing.
+
+No servers, no network calls, no telemetry: two Markdown skills and one small Bash script.
+
+## Quick start
+
+**Claude Code** (plugin, recommended)
+
+```text
+/plugin marketplace add rodtskjeg/agent-kickoff
+/plugin install agent-kickoff@agent-kickoff
+```
+
+**OpenAI Codex** (or a manual install for either tool)
+
+```bash
+git clone https://github.com/rodtskjeg/agent-kickoff.git
+cd agent-kickoff
+./install.sh --codex --dry-run   # see exactly what will change
+./install.sh --codex             # then run /hooks in Codex once and trust the hook
+```
+
+Then **start a new session** in any git repo and type `hi`.
+
+## How it works
+
+<p align="center"><img src="docs/assets/how-it-works.svg" alt="New session → session hook routes the task: new repo → kickoff; unclear task → brief → SPEC.md → fresh session; bug or clear task → straight to work" width="100%"></p>
+
+| Part | What it does | Why this mechanism |
+|---|---|---|
+| **Session hook** (`hooks/session-start.sh`) | On every new or cleared session, adds a short note to the agent's context: route the task, suggest the workflow, give a model/effort line. In a repo you haven't onboarded to yet, it also asks the agent to *offer* `kickoff`. Quiet on resume and compaction. | A hook always runs; instructions in a memory file are only followed most of the time |
+| **`kickoff` skill** | Read-only repo scan → 2-3 short question rounds → workflow table with real commands → optional setup (memory file, secret-file rules, learning style) → marks the repo as onboarded | A procedure you start on purpose is more reliable than always-on prose |
+| **`brief` skill** | Interviews you until GOAL, SCOPE, CONSTRAINTS and DONE WHEN are clear → `SPEC.md` for features → hand-over to the right workflow | Building from a written spec in a fresh session beats building inside a long chat |
+| **Deny rules** (optional, Claude Code) | `Read(**/.env)`, `Read(**/.env.*)`, `Bash(git push --force:*)`, `Bash(git push -f:*)` | Permission rules are enforced in every mode |
+| **Task intake rules** (optional) | When to ask, when to stop asking, when not to interview, added to your global `CLAUDE.md` / `AGENTS.md` | Sets the threshold so small tasks don't get interviews |
+
+The method comes from Anthropic's published Claude Code best practices (interview → spec → fresh session →
+independent review; enforce hard rules in code, not prose). The full guide is in [`docs/guide`](docs/guide).
+
+## Usage
+
+You never *have* to type a command: the agent offers the right one. But you can.
+
+| You want to… | Claude Code | Codex | What happens |
+|---|---|---|---|
+| Start on an unfamiliar codebase | `/kickoff` | `$kickoff` | Repo facts table, short interview, workflow table, optional setup |
+| Build a feature or a larger refactor | `/brief add rate limiting` | `$brief add rate limiting` | Interview incl. anti-goals → `SPEC.md` → "implement @SPEC.md" in a fresh session |
+| Fix a bug | paste the exact error | paste the exact error | Reproduce → failing test → root cause → fix → show the test output |
+| Get a review | new session or `/code-review` | new session or `codex review` | Review against the spec, skip style, findings with file:line |
+| Stop the kickoff offer in a repo | say "don't ask again" | same | The repo is marked onboarded (stored outside the repo) |
+
+With the plugin install, Claude Code may show the skills as `/agent-kickoff:kickoff` and
+`/agent-kickoff:brief`. In Codex, type `$` to pick a skill or run `/skills`.
+
+See [docs/workflows.md](docs/workflows.md) for every task type step by step, and [examples/](examples) for sample sessions.
+
+## Installation in detail
+
+### Claude Code: plugin
+
+```text
+/plugin marketplace add rodtskjeg/agent-kickoff
+/plugin install agent-kickoff@agent-kickoff
+```
+
+or from a shell: `claude plugin marketplace add rodtskjeg/agent-kickoff && claude plugin install agent-kickoff@agent-kickoff`.
+Update with `/plugin update agent-kickoff`, remove with `/plugin uninstall agent-kickoff`.
+The plugin contains the skills and the hook. For deny rules and the Task intake rules, also run
+`./install.sh --claude --deny-rules --snippet`, or copy them from [`templates/`](templates).
+
+### Codex and manual installs: `install.sh`
+
+| Flag | Effect |
+|---|---|
+| `--claude` | Skills → `~/.claude/skills/`, hook → `~/.claude/settings.json` |
+| `--codex` | Skills → `~/.agents/skills/`, hook → `$CODEX_HOME/hooks.json` (default `~/.codex`) |
+| *(neither)* | Installs for every tool it finds |
+| `--deny-rules` | Claude Code: adds the four deny rules above |
+| `--snippet` | Appends the Task intake rules to `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md` |
+| `--dry-run` | Shows the plan and changes nothing |
+| `--yes` | No confirmation prompt |
+
+The installer **merges** into your existing JSON with `jq` (it never overwrites it), makes a timestamped
+backup of every file it changes, refuses to replace a skill folder it didn't install, and can be re-run
+safely. Everything it adds is recorded, so `./uninstall.sh` removes exactly that and keeps your own settings.
+
+**Requirements:** `bash`, `git`, `jq`. macOS and Linux are tested in CI; on Windows use Git Bash or WSL.
+**Codex:** Codex asks you to trust new hooks once: run `/hooks` and approve `agent-kickoff`.
+
+### Check that it works
+
+1. Open a **new** session in any git repo and type `hi`. You should get a short menu of task types and an
+   offer to run `kickoff`.
+2. Claude Code: `/hooks` lists the SessionStart hook. Codex: `/hooks` shows it as trusted.
+3. Run the tests: `bash tests/test-session-start.sh && bash tests/test-install.sh`.
+
+## Configuration
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `AGENT_KICKOFF_STATE_DIR` | `~/.local/state/agent-kickoff` | Where onboarded repos and per-session locks are recorded |
+| `skills/kickoff/scripts/mark-done.sh --undo` | | Offer kickoff again for the current repo |
+| `./uninstall.sh --purge` | | Also forget which repos were onboarded |
+
+To change what the agent is told at session start, edit the text in `hooks/session-start.sh`. To change the
+interview, edit `skills/*/SKILL.md`. Both are plain text.
+
+## Privacy and safety
+
+- The hook reads only the JSON the tool passes to it and runs `git rev-parse` to find the repo root. It
+  never writes into your project and makes no network calls.
+- State is a list of repo paths in `~/.local/state/agent-kickoff`, plus per-session lock folders that are
+  cleaned up after two days.
+- The skills tell the agent to list secret files by name only and never open them.
+- Known limits: `Bash(git push --force:*)` matches only that word order (`git push origin main --force` is
+  not blocked), and the `.env.*` rule also blocks `.env.example`. Skills and the routing note are
+  instructions: the agent follows them most of the time, not always. See [docs/faq.md](docs/faq.md).
+
+## The guide
+
+The practices behind this repo, with sources and an action checklist (English and Russian):
+[`docs/guide/guide-en.pdf`](docs/guide/guide-en.pdf) · [`docs/guide/guide-ru.pdf`](docs/guide/guide-ru.pdf)
+(Markdown versions alongside). It covers Claude Code vs the Claude app, context and CLAUDE.md, ask-first
+workflows, model and effort choice, and what the Claude Certified Architect exam teaches a daily user.
+
+## Repository layout
+
+```text
+.claude-plugin/     plugin.json, marketplace.json, icon.png (Claude Code; Codex reads the marketplace too)
+skills/kickoff/     SKILL.md + scripts/mark-done.sh
+skills/brief/       SKILL.md
+hooks/              session-start.sh (shared by both tools) + hooks.json (plugin registration)
+templates/          task-intake.md (memory-file rules)
+install.sh          manual install for Claude Code and Codex
+uninstall.sh        removes exactly what install.sh added
+tests/              hook tests, installer tests, static validation (run in CI on macOS and Linux)
+docs/               workflows, Codex notes, FAQ, the guide (EN/RU), image sources
+examples/           sample kickoff and brief sessions
+```
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Good first contributions:
+better interview questions for a specific stack, support for another agent that reads `SKILL.md`, or a
+translation of the guide.
+
+## License
+
+[MIT](LICENSE). agent-kickoff is a community project and is not affiliated with or endorsed by Anthropic or
+OpenAI. "Claude", "Claude Code", "Codex" and "OpenAI" are trademarks of their respective owners.

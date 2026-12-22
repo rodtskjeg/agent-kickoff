@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea discussion
+    url: https://github.com/rodtskjeg/agent-kickoff/discussions
+    about: Ask how to use it or share how you use it

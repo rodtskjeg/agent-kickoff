@@ -1,0 +1,28 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: dropdown
+    id: tool
+    attributes: { label: Tool, options: [Claude Code, Codex, Both] }
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes: { label: Install method, options: [Claude Code plugin, install.sh, Codex plugin marketplace] }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Include the exact error text or the agent's reply." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+  - type: textarea
+    id: hook
+    attributes:
+      label: Hook output
+      description: 'Output of: echo ''{"source":"startup","cwd":"'' "$PWD" ''"}'' | bash hooks/session-start.sh'
+      render: text
+  - type: input
+    id: versions
+    attributes: { label: Versions, placeholder: "agent-kickoff 1.0.0, Claude Code 2.x / Codex 0.x, macOS 15" }

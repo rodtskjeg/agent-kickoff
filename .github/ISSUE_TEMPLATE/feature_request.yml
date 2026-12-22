@@ -1,0 +1,11 @@
+name: Idea or improvement
+description: A better question, a new workflow, support for another tool
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What problem does it solve? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: What would you change? }
