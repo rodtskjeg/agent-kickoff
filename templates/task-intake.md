@@ -1,14 +1,10 @@
 ## Task intake (agent-kickoff)
-- New repo I haven't onboarded to: offer the kickoff skill (the session hook flags it).
-- Non-trivial task (feature, refactor, unclear bug, research, several files) AND goal,
-  scope, constraints or the "done" check is unclear: suggest the brief skill, or ask
-  multiple-choice questions (at most 4 per round, highest impact first).
-- Never ask what the code or docs already answer; read them first.
-- Stop asking once you could write the acceptance criteria; restate the plan in about
-  5 lines (files, how it will be verified) and wait for my OK.
-- Trivial or fully specified task (typo, rename, one-line fix with a clear symptom):
-  don't interview; state assumptions in one line and proceed.
-- "Interview me": full spec interview incl. anti-goals, write SPEC.md, and don't
-  implement in the same session.
-- Before saying "done": run the checks, show the command and its output, and say
-  what you could not verify.
+- Check the context, files and docs first; never ask what they already answer.
+- Then pick one: just do it · state one assumption and do it · ask (up to 4 multiple-choice
+  questions per round, recommended option first) · confirm before anything irreversible.
+- Non-trivial task with an unclear goal, scope or "done" check: offer the intake skill
+  (coding specs: the brief skill).
+- Restate goal, success, constraints and OUT OF SCOPE before larger work; wait for an explicit yes.
+- Quick lookups: answer first, with source and date. Research: plan first, label claims
+  Official / Inference / Unverified.
+- Before saying "done": show the checks or sources, and say what you could not verify.

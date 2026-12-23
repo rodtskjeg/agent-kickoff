@@ -7,7 +7,7 @@ Thanks for helping! Small, focused pull requests are easiest to review.
 Requirements: `bash`, `git`, `jq`, `shellcheck`.
 
 ```bash
-shellcheck -x install.sh uninstall.sh hooks/*.sh skills/*/scripts/*.sh tests/*.sh
+shellcheck -x install.sh uninstall.sh hooks/*.sh skills/*/scripts/*.sh scripts/*.sh tests/*.sh
 bash tests/validate.sh            # SKILL.md frontmatter, JSON manifests, version sync
 bash tests/test-session-start.sh  # hook behaviour
 bash tests/test-install.sh        # installer, in a throwaway HOME

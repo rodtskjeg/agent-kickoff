@@ -31,6 +31,8 @@ bash "$ROOT/install.sh" --claude --codex --deny-rules --snippet --yes > "$TMP/in
 ok "install: exit 0"                        '[[ $rc -eq 0 ]]'
 S="$HOME/.claude/settings.json"
 ok "claude: skills copied"                  '[[ -f "$HOME/.claude/skills/kickoff/SKILL.md" && -f "$HOME/.claude/skills/brief/SKILL.md" ]]'
+ok "claude: every repo skill copied"         '(for d in "$ROOT"/skills/*/; do [[ -f "$HOME/.claude/skills/$(basename "$d")/SKILL.md" ]] || exit 1; done)'
+ok "codex: every repo skill copied"          '(for d in "$ROOT"/skills/*/; do [[ -f "$HOME/.agents/skills/$(basename "$d")/SKILL.md" ]] || exit 1; done)'
 ok "claude: mark-done script copied"        '[[ -x "$HOME/.claude/skills/kickoff/scripts/mark-done.sh" ]]'
 ok "claude: hook registered once"           '[[ $(jq "[.hooks.SessionStart[].hooks[].command | select(contains(\"agent-kickoff\"))] | length" "$S") -eq 1 ]]'
 ok "claude: user hook kept"                 'jq -e ".hooks.SessionStart[].hooks[] | select(.command==\"echo mine\")" "$S" >/dev/null'
@@ -61,6 +63,8 @@ mkdir -p "$TMP/h2/.claude/skills/kickoff"; echo "someone else's" > "$TMP/h2/.cla
 HOME="$TMP/h2" bash "$ROOT/install.sh" --claude --yes > "$TMP/h2.txt" 2>&1; rc=$?
 ok "foreign skill: install stops"           '[[ $rc -ne 0 ]] && grep -q "someone else" "$TMP/h2/.claude/skills/kickoff/SKILL.md"'
 
+mkdir -p "$HOME/.claude/skills/my-own"; echo "mine" > "$HOME/.claude/skills/my-own/SKILL.md"
+
 # --- uninstall restores ------------------------------------------------------------------
 bash "$ROOT/uninstall.sh" --yes > "$TMP/un.txt" 2>&1; rc=$?
 ok "uninstall: exit 0"                      '[[ $rc -eq 0 ]]'
@@ -69,6 +73,8 @@ ok "uninstall: user hook still there"       'jq -e ".hooks.SessionStart[].hooks[
 ok "uninstall: user deny rule kept, ours gone" '[[ $(jq -c .permissions.deny "$S") == "[\"Read(./secrets.txt)\"]" ]]'
 ok "uninstall: settings equal original"     '[[ $(jq -S . "$S") == "$(jq -S . "$TMP/settings.orig")" ]]'
 ok "uninstall: skills removed"              '[[ ! -e "$HOME/.claude/skills/kickoff" && ! -e "$HOME/.agents/skills/brief" ]]'
+ok "uninstall: every repo skill removed"     '(for d in "$ROOT"/skills/*/; do n=$(basename "$d"); [[ ! -e "$HOME/.claude/skills/$n" && ! -e "$HOME/.agents/skills/$n" ]] || exit 1; done)'
+ok "uninstall: unrelated user skill kept"    '[[ -f "$HOME/.claude/skills/my-own/SKILL.md" ]]'
 ok "uninstall: snippet removed, own text kept" '! grep -q "agent-kickoff" "$HOME/.claude/CLAUDE.md" && grep -q "be nice" "$HOME/.claude/CLAUDE.md"'
 ok "uninstall: codex hook removed"          '! grep -qs "agent-kickoff" "$HOME/.codex/hooks.json"'
 

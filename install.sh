@@ -76,8 +76,9 @@ check_skill_target() { # dir -> fails if a foreign skill lives there
   fi
 }
 copy_skills() { # target-root
-  local t=$1 s
-  for s in kickoff brief; do
+  local t=$1 s d
+  for d in "$SRC"/skills/*/; do
+    s=$(basename "$d")
     check_skill_target "$t/$s"
     say "copy skill '$s' to $t/$s"
     if [[ $DRY == 0 ]]; then

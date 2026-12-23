@@ -18,7 +18,7 @@ This puts the skills in `~/.agents/skills/` (Codex's user skill folder) and regi
 `/hooks` and trust the `agent-kickoff` entry.
 
 ## Use
-- Type `$` to mention a skill (`$kickoff`, `$brief`) or run `/skills`.
+- Type `$` to mention a skill (`$intake`, `$about-me`, `$kickoff`, `$brief`) or run `/skills`.
 - The project memory file in Codex is `AGENTS.md`. If your team uses both tools, `kickoff` suggests
   writing `AGENTS.md` plus a one-line `CLAUDE.md` containing `@AGENTS.md`, so there's one source of truth.
 

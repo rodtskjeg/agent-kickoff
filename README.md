@@ -12,7 +12,7 @@
 
 <p align="center">
   <b>Your coding agent interviews you before it builds, and picks the right workflow for every task.</b><br>
-  Project onboarding, task briefs and a session-start workflow router for <b>Claude Code</b> and <b>OpenAI Codex</b>.
+  A start menu, task intake for any kind of work, project onboarding and coding briefs for <b>Claude Code</b>, <b>OpenAI Codex</b> and the <b>claude.ai</b> app.
 </p>
 
 ---
@@ -21,8 +21,13 @@ Coding agents fail in predictable ways: they start building before the goal is c
 commands the repo already documents, and they call work "done" without running anything.
 **agent-kickoff** builds the fix into your agent:
 
-- 🧭 **Every session starts with a plan.** A session hook asks the agent to name the task type, suggest the
-  matching workflow, and recommend a model and effort level, before it touches code.
+- 🧭 **Every session starts with a plan.** A short start menu on your first message, then the agent names
+  the task type, suggests the matching workflow and a model/effort level, before it does any work.
+- 🙋 **Any task, not just code.** `intake` checks what it already knows, asks up to 4 multiple-choice
+  questions only when the answers change the result, and then applies the best-practice playbook for
+  research, lookups, writing, decisions, learning or coding.
+- 👤 **It learns who you are, once.** `about-me` runs a 3-minute profile interview and saves it to your
+  global memory file, so every later answer fits your level, language and rules.
 - 🗺️ **New repo? Get onboarded.** `kickoff` scans the repo, asks you a few short questions, and gives you a
   workflow table with *this repo's* real test, lint and build commands.
 - 📝 **Unclear task? Get a brief.** `brief` interviews you until there is a goal, a scope and a runnable
@@ -49,7 +54,8 @@ cd agent-kickoff
 ./install.sh --codex             # then run /hooks in Codex once and trust the hook
 ```
 
-Then **start a new session** in any git repo and type `hi`.
+Then **start a new session** and type `hi`: you get a short start menu. Using the claude.ai app?
+See [docs/claude-app.md](docs/claude-app.md).
 
 ## How it works
 
@@ -57,7 +63,9 @@ Then **start a new session** in any git repo and type `hi`.
 
 | Part | What it does | Why this mechanism |
 |---|---|---|
-| **Session hook** (`hooks/session-start.sh`) | On every new or cleared session, adds a short note to the agent's context: route the task, suggest the workflow, give a model/effort line. In a repo you haven't onboarded to yet, it also asks the agent to *offer* `kickoff`. Quiet on resume and compaction. | A hook always runs; instructions in a memory file are only followed most of the time |
+| **Session hook + start menu** (`hooks/session-start.sh`) | On every new or cleared session, adds a short note to the agent's context: a start menu (full for your first 5 sessions, then one line) listing only what's relevant (about-me while you have no profile, kickoff in a repo you haven't onboarded to), plus routing rules for the first reply. Quiet on resume and compaction. | A hook always runs; instructions in a memory file are only followed most of the time |
+| **`intake` skill** | Check first → PROCEED / ASSUME / ASK (up to 4 questions per round, recommended option first) / CONFIRM (irreversible steps) → restate goal and out-of-scope for an explicit yes → playbook per task type → evidence and what's unverified | One procedure for every kind of task, with a sense of how much to ask |
+| **`about-me` skill** | Reads your existing profile, asks only about gaps, saves ~25 lines to your global `CLAUDE.md` / `AGENTS.md` after your OK, and prints a version for the claude.ai app | Every session starts already knowing you |
 | **`kickoff` skill** | Read-only repo scan → 2-3 short question rounds → workflow table with real commands → optional setup (memory file, secret-file rules, learning style) → marks the repo as onboarded | A procedure you start on purpose is more reliable than always-on prose |
 | **`brief` skill** | Interviews you until GOAL, SCOPE, CONSTRAINTS and DONE WHEN are clear → `SPEC.md` for features → hand-over to the right workflow | Building from a written spec in a fresh session beats building inside a long chat |
 | **Deny rules** (optional, Claude Code) | `Read(**/.env)`, `Read(**/.env.*)`, `Bash(git push --force:*)`, `Bash(git push -f:*)` | Permission rules are enforced in every mode |
@@ -72,6 +80,8 @@ You never *have* to type a command: the agent offers the right one. But you can.
 
 | You want to… | Claude Code | Codex | What happens |
 |---|---|---|---|
+| Any task where a wrong result costs time (research, a decision, a document…) | `/intake` | `$intake` | Up to 4 questions per round, a restate for your OK, then the playbook for that task type |
+| Let the agent get to know you (once) | `/about-me` | `$about-me` | Short interview → profile in your global memory file |
 | Start on an unfamiliar codebase | `/kickoff` | `$kickoff` | Repo facts table, short interview, workflow table, optional setup |
 | Build a feature or a larger refactor | `/brief add rate limiting` | `$brief add rate limiting` | Interview incl. anti-goals → `SPEC.md` → "implement @SPEC.md" in a fresh session |
 | Fix a bug | paste the exact error | paste the exact error | Reproduce → failing test → root cause → fix → show the test output |
@@ -82,6 +92,21 @@ With the plugin install, Claude Code may show the skills as `/agent-kickoff:kick
 `/agent-kickoff:brief`. In Codex, type `$` to pick a skill or run `/skills`.
 
 See [docs/workflows.md](docs/workflows.md) for every task type step by step, and [examples/](examples) for sample sessions.
+
+### What the start menu looks like
+
+```text
+› hi
+  Ready. Quick options:
+    /about-me  - one-time profile so every answer fits you (not set up yet)
+    /kickoff   - get onboarded to this repo (new for you)
+    /intake    - any task: I ask the right questions first, then use best practices for it
+    /brief     - coding task -> SPEC.md
+  Or just tell me what you're working on.
+```
+
+Start with a real task instead and you get one or two lines of routing ("research/decision, want me to
+ask a few questions first?") rather than the menu. After five sessions the menu shrinks to one line.
 
 ## Installation in detail
 
@@ -116,6 +141,13 @@ safely. Everything it adds is recorded, so `./uninstall.sh` removes exactly that
 **Requirements:** `bash`, `git`, `jq`. macOS and Linux are tested in CI; on Windows use Git Bash or WSL.
 **Codex:** Codex asks you to trust new hooks once: run `/hooks` and approve `agent-kickoff`.
 
+### claude.ai app
+
+No hooks there, so: paste [`templates/claude-app-preferences.md`](templates/claude-app-preferences.md)
+into Settings → Profile → personal preferences, and upload the skill zips from the
+[latest release](https://github.com/rodtskjeg/agent-kickoff/releases/latest). Details:
+[docs/claude-app.md](docs/claude-app.md).
+
 ### Check that it works
 
 1. Open a **new** session in any git repo and type `hi`. You should get a short menu of task types and an
@@ -127,7 +159,8 @@ safely. Everything it adds is recorded, so `./uninstall.sh` removes exactly that
 
 | Setting | Default | Purpose |
 |---|---|---|
-| `AGENT_KICKOFF_STATE_DIR` | `~/.local/state/agent-kickoff` | Where onboarded repos and per-session locks are recorded |
+| `AGENT_KICKOFF_STATE_DIR` | `~/.local/state/agent-kickoff` | Where onboarded repos, the session counter and per-session locks are recorded |
+| `AGENT_KICKOFF_FULL_MENU_SESSIONS` | `5` | How many sessions show the full start menu before it shrinks to one line |
 | `skills/kickoff/scripts/mark-done.sh --undo` | | Offer kickoff again for the current repo |
 | `./uninstall.sh --purge` | | Also forget which repos were onboarded |
 
@@ -156,10 +189,13 @@ workflows, model and effort choice, and what the Claude Certified Architect exam
 
 ```text
 .claude-plugin/     plugin.json, marketplace.json, icon.png (Claude Code; Codex reads the marketplace too)
-skills/kickoff/     SKILL.md + scripts/mark-done.sh
-skills/brief/       SKILL.md
+skills/intake/      SKILL.md: general task intake + playbooks per task type
+skills/about-me/    SKILL.md: one-time profile interview
+skills/kickoff/     SKILL.md + scripts/mark-done.sh: repo onboarding
+skills/brief/       SKILL.md: coding task -> SPEC.md
 hooks/              session-start.sh (shared by both tools) + hooks.json (plugin registration)
-templates/          task-intake.md (memory-file rules)
+templates/          task-intake.md (memory-file rules), claude-app-preferences.md
+scripts/            package-skills.sh (skill zips for the claude.ai app)
 install.sh          manual install for Claude Code and Codex
 uninstall.sh        removes exactly what install.sh added
 tests/              hook tests, installer tests, static validation (run in CI on macOS and Linux)

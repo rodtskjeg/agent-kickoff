@@ -1,5 +1,7 @@
 # Workflows by task type
 
+The `intake` skill applies these playbooks for you; this page is the reference.
+
 The session hook names one of these at the start of every session. Each one ends the same way: **run the
 checks, show the command and its output, and say what could not be verified.**
 

@@ -43,11 +43,13 @@ remove_hook() { # file
     else . end' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
   echo "  - removed the hook from $f"
 }
-remove_skills() { # root
-  local s
-  for s in kickoff brief; do
-    if [[ -f "$1/$s/.agent-kickoff" ]]; then rm -rf "${1:?}/$s"; echo "  - removed skill $1/$s"; fi
+remove_skills() { # root: remove every skill folder that carries the agent-kickoff marker
+  local d
+  for d in "$1"/*/; do
+    [[ -f "$d.agent-kickoff" ]] || continue
+    rm -rf "${d:?}"; echo "  - removed skill ${d%/}"
   done
+  return 0
 }
 remove_snippet() { # file
   local f=$1

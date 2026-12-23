@@ -1,11 +1,22 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "agent-kickoff",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Your coding agent interviews you before it builds: project onboarding, task briefs and a session-start workflow router for Claude Code and Codex.",
-  "author": { "name": "rodtskjeg", "url": "https://github.com/rodtskjeg" },
+  "author": {
+    "name": "rodtskjeg",
+    "url": "https://github.com/rodtskjeg"
+  },
   "homepage": "https://github.com/rodtskjeg/agent-kickoff",
   "repository": "https://github.com/rodtskjeg/agent-kickoff",
   "license": "MIT",
-  "keywords": ["onboarding", "workflow", "skills", "hooks", "spec", "interview", "codex"]
+  "keywords": [
+    "onboarding",
+    "workflow",
+    "skills",
+    "hooks",
+    "spec",
+    "interview",
+    "codex"
+  ]
 }
