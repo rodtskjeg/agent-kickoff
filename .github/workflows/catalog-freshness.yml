@@ -1,0 +1,41 @@
+name: Catalog freshness
+
+# Weekly check that every tool in skills/stack/catalog.json still exists, is not archived,
+# still has a license and had a push in the last 180 days. Opens (or updates) one issue on problems.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check catalog repos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          problems=""
+          cutoff=$(date -u -d '180 days ago' +%s)
+          for repo in $(jq -r '.tools[].repo' skills/stack/catalog.json); do
+            if ! info=$(gh api "repos/$repo" 2>/dev/null); then problems+="- \`$repo\`: not found"$'\n'; continue; fi
+            [ "$(jq -r .archived <<<"$info")" = "true" ] && problems+="- \`$repo\`: archived"$'\n'
+            [ "$(jq -r '.license.spdx_id // "none"' <<<"$info")" = "none" ] && problems+="- \`$repo\`: no license"$'\n'
+            pushed=$(date -u -d "$(jq -r .pushed_at <<<"$info")" +%s)
+            [ "$pushed" -lt "$cutoff" ] && problems+="- \`$repo\`: no push in 180 days"$'\n'
+            echo "$repo: stars $(jq -r .stargazers_count <<<"$info"), license $(jq -r '.license.spdx_id // "none"' <<<"$info")"
+          done
+          printf '%s' "$problems" > problems.md
+      - name: Open or update an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s problems.md ] || { echo "All catalog tools look healthy."; exit 0; }
+          body=$(printf 'The weekly check found problems with tools in `skills/stack/catalog.json`:\n\n%s\nReview each tool before the next release.' "$(cat problems.md)")
+          n=$(gh issue list --state open --search "Catalog freshness in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Catalog freshness: tools need review" --body "$body"; fi

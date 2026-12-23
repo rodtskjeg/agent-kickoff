@@ -82,6 +82,7 @@ if [[ $mode == full ]]; then
   [[ $new_repo == 1 ]]    && echo "  /kickoff   - get onboarded to this repo (new for you)"
   echo "  /intake    - any task: I ask the right questions first, then use best practices for it"
   echo "  /brief     - coding task -> SPEC.md"
+  [[ -n "$root" ]]        && echo "  /stack     - check which plugins and tools fit this repo (add / switch off to save tokens)"
   echo "  Or just tell me what you're working on."
 else
   line="(/intake any task · /brief code spec"

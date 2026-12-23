@@ -37,3 +37,23 @@ that passes JSON on stdin and adds stdout to the context. PRs for other tools ar
 
 **Is this an official Anthropic or OpenAI project?**
 No. It's a community project, based on public documentation.
+
+## Does `/stack` change my global plugin setup?
+No. It uses `claude plugin disable <id> --scope local`, which writes only `.claude/settings.local.json`
+in the current repo. That file is personal and never committed (the script adds it to `.git/info/exclude`
+if git doesn't already ignore it). Other repos keep your global setting. `toggle.sh status` lists what
+it changed, and `toggle.sh undo` removes exactly those entries.
+
+## Where do the token numbers come from?
+From `claude plugin details <name>`, which reports each plugin's "Always-on" cost per session. MCP
+servers a plugin starts are not included in that number, so the real saving can be larger.
+
+## Why doesn't `/stack` toggle plugins in Codex?
+Codex has no verified per-project plugin switch yet. In Codex, `stack` audits and suggests, and shows
+the `codex plugin` commands for you to run.
+
+## Who chose the tools in the catalog, and are they safe?
+Each entry was checked by hand: install command from the project's own README, license, and what it
+adds (hooks, MCP server, network, background service, telemetry). A weekly workflow flags repos that
+become archived, unlicensed or inactive. It is still third-party software: read the linked repo before
+you install it.

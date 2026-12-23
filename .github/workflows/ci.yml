@@ -32,3 +32,5 @@ jobs:
           bash tests/test-session-start.sh
       - name: Installer tests
         run: bash tests/test-install.sh
+      - name: Stack advisor tests
+        run: bash tests/test-stack.sh

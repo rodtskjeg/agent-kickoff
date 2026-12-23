@@ -22,6 +22,21 @@ for j in "$ROOT"/.claude-plugin/*.json "$ROOT"/hooks/hooks.json; do
   if jq empty "$j" 2>/dev/null; then echo "PASS valid JSON ${j#"$ROOT"/}"; else err "invalid JSON: $j"; fi
 done
 
+CAT="$ROOT/skills/stack/catalog.json"
+if [[ -f "$CAT" ]]; then
+  bad=$(jq -r '
+    (.tools[] | select((.id and .name and .repo and .license and .what and .install and .adds and .detect
+                        and (.use_when | type == "array")) | not) | "tool missing fields: \(.id // .name // "?")"),
+    (.tools | group_by(.id)[] | select(length > 1) | "duplicate tool id: \(.[0].id)"),
+    (.tools[] | select(.repo | test("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$") | not) | "bad repo: \(.repo)"),
+    ([.tools[].use_when[], .plugin_relevance[].relevant_when[]][]
+       | select(test("^(any|code|web_ui|files>=[0-9]+|docs>=[0-9]+|(lang|framework|file):[A-Za-z0-9._-]+)$") | not)
+       | "unknown condition: \(.)"),
+    (if (.verified | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")) then empty else "verified must be YYYY-MM-DD" end)
+  ' "$CAT" 2>&1)
+  if [[ -z "$bad" ]]; then echo "PASS catalog ($(jq '.tools | length' "$CAT") tools)"; else err "catalog: $bad"; fi
+fi
+
 v1=$(jq -r .version "$ROOT/.claude-plugin/plugin.json")
 v2=$(jq -r '.plugins[0].version' "$ROOT/.claude-plugin/marketplace.json")
 if [[ "$v1" == "$v2" ]]; then echo "PASS versions match ($v1)"; else err "plugin.json version $v1 != marketplace.json $v2"; fi

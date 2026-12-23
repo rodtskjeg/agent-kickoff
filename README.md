@@ -12,7 +12,7 @@
 
 <p align="center">
   <b>Your coding agent interviews you before it builds, and picks the right workflow for every task.</b><br>
-  A start menu, task intake for any kind of work, project onboarding and coding briefs for <b>Claude Code</b>, <b>OpenAI Codex</b> and the <b>claude.ai</b> app.
+  A start menu, task intake for any kind of work, project onboarding, coding briefs and a token-saving tool advisor for <b>Claude Code</b>, <b>OpenAI Codex</b> and the <b>claude.ai</b> app.
 </p>
 
 ---
@@ -32,9 +32,12 @@ commands the repo already documents, and they call work "done" without running a
   workflow table with *this repo's* real test, lint and build commands.
 - 📝 **Unclear task? Get a brief.** `brief` interviews you until there is a goal, a scope and a runnable
   "done" check, then writes `SPEC.md` and hands over to plan → tests → build.
+- 🧰 **Only the tools this repo needs.** `stack` shows what each installed plugin costs per session,
+  switches off the ones this repo doesn't need (for this repo only, with undo), and suggests at most
+  three vetted tools such as Graphify, Context7 or Understand-Anything, with what each one installs.
 - 🔒 **Hard rules stay hard.** Optional deny rules block reading `.env` files and force-pushing.
 
-No servers, no network calls, no telemetry: two Markdown skills and one small Bash script.
+No servers, no network calls, no telemetry: Markdown skills and a few small Bash scripts.
 
 ## Quick start
 
@@ -67,6 +70,7 @@ See [docs/claude-app.md](docs/claude-app.md).
 | **`intake` skill** | Check first → PROCEED / ASSUME / ASK (up to 4 questions per round, recommended option first) / CONFIRM (irreversible steps) → restate goal and out-of-scope for an explicit yes → playbook per task type → evidence and what's unverified | One procedure for every kind of task, with a sense of how much to ask |
 | **`about-me` skill** | Reads your existing profile, asks only about gaps, saves ~25 lines to your global `CLAUDE.md` / `AGENTS.md` after your OK, and prints a version for the claude.ai app | Every session starts already knowing you |
 | **`kickoff` skill** | Read-only repo scan → 2-3 short question rounds → workflow table with real commands → optional setup (memory file, secret-file rules, learning style) → marks the repo as onboarded | A procedure you start on purpose is more reliable than always-on prose |
+| **`stack` skill** | `audit.sh` (read-only JSON: project signals, installed plugins and their always-on token cost) → one table: disable here / add / keep, with token effect and what each tool installs → one yes → `toggle.sh` switches plugins for this repo only (`--scope local`, kept out of git) → re-audit, undo any time | Every enabled plugin costs context in every session; most repos need only a few |
 | **`brief` skill** | Interviews you until GOAL, SCOPE, CONSTRAINTS and DONE WHEN are clear → `SPEC.md` for features → hand-over to the right workflow | Building from a written spec in a fresh session beats building inside a long chat |
 | **Deny rules** (optional, Claude Code) | `Read(**/.env)`, `Read(**/.env.*)`, `Bash(git push --force:*)`, `Bash(git push -f:*)` | Permission rules are enforced in every mode |
 | **Task intake rules** (optional) | When to ask, when to stop asking, when not to interview, added to your global `CLAUDE.md` / `AGENTS.md` | Sets the threshold so small tasks don't get interviews |
@@ -84,11 +88,12 @@ You never *have* to type a command: the agent offers the right one. But you can.
 | Let the agent get to know you (once) | `/about-me` | `$about-me` | Short interview → profile in your global memory file |
 | Start on an unfamiliar codebase | `/kickoff` | `$kickoff` | Repo facts table, short interview, workflow table, optional setup |
 | Build a feature or a larger refactor | `/brief add rate limiting` | `$brief add rate limiting` | Interview incl. anti-goals → `SPEC.md` → "implement @SPEC.md" in a fresh session |
+| Check which plugins and tools fit this repo, save tokens | `/stack` | `$stack` | One table (disable here / add / keep) with token effect; applied after one yes; `toggle.sh undo` reverts |
 | Fix a bug | paste the exact error | paste the exact error | Reproduce → failing test → root cause → fix → show the test output |
 | Get a review | new session or `/code-review` | new session or `codex review` | Review against the spec, skip style, findings with file:line |
 | Stop the kickoff offer in a repo | say "don't ask again" | same | The repo is marked onboarded (stored outside the repo) |
 
-With the plugin install, Claude Code may show the skills as `/agent-kickoff:kickoff` and
+With the plugin install, Claude Code may show the skills with a prefix, e.g. `/agent-kickoff:kickoff` or
 `/agent-kickoff:brief`. In Codex, type `$` to pick a skill or run `/skills`.
 
 See [docs/workflows.md](docs/workflows.md) for every task type step by step, and [examples/](examples) for sample sessions.
@@ -102,6 +107,7 @@ See [docs/workflows.md](docs/workflows.md) for every task type step by step, and
     /kickoff   - get onboarded to this repo (new for you)
     /intake    - any task: I ask the right questions first, then use best practices for it
     /brief     - coding task -> SPEC.md
+    /stack     - check which plugins and tools fit this repo (add / switch off to save tokens)
   Or just tell me what you're working on.
 ```
 
@@ -167,6 +173,25 @@ into Settings → Profile → personal preferences, and upload the skill zips fr
 To change what the agent is told at session start, edit the text in `hooks/session-start.sh`. To change the
 interview, edit `skills/*/SKILL.md`. Both are plain text.
 
+### What `/stack` shows
+
+```text
+Tools for to-do-app-flutter (225 files, Dart, Flutter). Always-on now: ~10,900 tokens per session.
+
+| Change       | Tool                | Why                                  | Effect                     |
+|--------------|---------------------|--------------------------------------|----------------------------|
+| Disable here | vercel              | no Vercel or Next.js in this repo    | -5,652 tokens per session  |
+| Add          | context7            | Flutter moves fast; current docs     | Node 22.13+, OAuth sign-in |
+| Keep         | understand-anything | 225 files and you are new here       |                            |
+
+Apply: disable vercel here, install context7?  [all (recommended) / only disables / let me pick / none]
+```
+
+The disable affects only this repo; your global setup and other repos stay as they are. The tool list
+lives in [`skills/stack/catalog.json`](skills/stack/catalog.json): every entry has its install command from
+the project's own README, its license, and what it adds (hooks, MCP server, network, background service).
+A weekly workflow checks every listed repo and opens an issue if one is archived, unlicensed or inactive.
+
 ## Privacy and safety
 
 - The hook reads only the JSON the tool passes to it and runs `git rev-parse` to find the repo root. It
@@ -174,6 +199,8 @@ interview, edit `skills/*/SKILL.md`. Both are plain text.
 - State is a list of repo paths in `~/.local/state/agent-kickoff`, plus per-session lock folders that are
   cleaned up after two days.
 - The skills tell the agent to list secret files by name only and never open them.
+- `stack` reads plugin data with `claude plugin list` / `details`; it changes plugins only after your
+  yes, only for the current repo, and records every change so `toggle.sh undo` restores it.
 - Known limits: `Bash(git push --force:*)` matches only that word order (`git push origin main --force` is
   not blocked), and the `.env.*` rule also blocks `.env.example`. Skills and the routing note are
   instructions: the agent follows them most of the time, not always. See [docs/faq.md](docs/faq.md).
@@ -193,12 +220,13 @@ skills/intake/      SKILL.md: general task intake + playbooks per task type
 skills/about-me/    SKILL.md: one-time profile interview
 skills/kickoff/     SKILL.md + scripts/mark-done.sh: repo onboarding
 skills/brief/       SKILL.md: coding task -> SPEC.md
+skills/stack/       SKILL.md + catalog.json + scripts/audit.sh, toggle.sh: tool advisor
 hooks/              session-start.sh (shared by both tools) + hooks.json (plugin registration)
 templates/          task-intake.md (memory-file rules), claude-app-preferences.md
 scripts/            package-skills.sh (skill zips for the claude.ai app)
 install.sh          manual install for Claude Code and Codex
 uninstall.sh        removes exactly what install.sh added
-tests/              hook tests, installer tests, static validation (run in CI on macOS and Linux)
+tests/              hook, installer and stack tests, static validation (run in CI on macOS and Linux)
 docs/               workflows, Codex notes, FAQ, the guide (EN/RU), image sources
 examples/           sample kickoff and brief sessions
 ```

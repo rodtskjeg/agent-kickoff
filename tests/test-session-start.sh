@@ -26,12 +26,14 @@ git -C "$TMP/repo" init -q
 out=$(run "$TMP/plain" startup)
 check "non-repo: routing note shown"   "$out" "SESSION ONBOARDING" yes
 check "non-repo: no kickoff offer"     "$out" "NEW PROJECT" no
+check "non-repo: no /stack in menu"    "$out" "/stack " no
 
 out=$(run "$TMP/repo/sub" startup)
 check "new repo: kickoff offered"             "$out" "NEW PROJECT" yes
 check "new repo: Claude Code syntax named"    "$out" "/kickoff" yes
 check "new repo: Codex syntax named"          "$out" '$kickoff' yes
 check "new repo: reports no memory files"     "$out" "no CLAUDE.md or AGENTS.md" yes
+check "repo: /stack offered in full menu"     "$out" "/stack " yes
 
 out=$(run "$TMP/repo/sub" startup same-session)
 check "first hook in a session prints"        "$out" "SESSION ONBOARDING" yes

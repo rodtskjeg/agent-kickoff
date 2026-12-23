@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- `stack` skill: a tool advisor. It audits installed plugins (with their always-on token cost) against
+  the project's signals, suggests at most 3 tools from a vetted catalog, and proposes switching off
+  plugins this repo doesn't need, all in one table and applied after one yes.
+- `skills/stack/scripts/audit.sh`: read-only JSON facts (project signals, installed plugins and their
+  token cost, matches, disable candidates).
+- `skills/stack/scripts/toggle.sh`: enable/disable plugins for this repo only
+  (`claude plugin … --scope local`), kept out of git, with `status` and `undo`.
+- `skills/stack/catalog.json`: 10 vetted tools (Graphify, Understand-Anything, Context7, Serena,
+  claude-mem, caveman, superpowers, agent-skills, Repomix, ccusage) with install commands from their
+  READMEs, what each adds (hooks, MCP, network, background services), license and overlaps.
+- Weekly catalog freshness workflow: opens an issue if a listed repo is missing, archived, unlicensed
+  or inactive for 180 days. `tests/validate.sh` checks the catalog schema.
+- Start menu lists /stack inside git repos; kickoff offers it as its last setup step.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
@@ -33,5 +50,6 @@ All notable changes to this project are documented here. The format follows
 - Tests for the hook and the installer, static validation, CI on macOS and Linux.
 - Best-practices guide in English and Russian (PDF and Markdown).
 
+[1.2.0]: https://github.com/rodtskjeg/agent-kickoff/releases/tag/v1.2.0
 [1.1.0]: https://github.com/rodtskjeg/agent-kickoff/releases/tag/v1.1.0
 [1.0.0]: https://github.com/rodtskjeg/agent-kickoff/releases/tag/v1.0.0

@@ -64,6 +64,9 @@ one task per session, clear the context between tasks, work on a branch, read th
 3. **Learning style.** If the user wants to learn, suggest the explanatory output style
    (Claude Code: `/output-style explanatory`, or `learning`).
 4. **Missing checks.** If there is no test or lint command, say so and agree how "done" will be verified.
+5. **Tools for this repo.** Offer the `stack` skill: it checks which installed plugins fit this repo,
+   suggests at most 3 vetted tools, and can switch off unneeded plugins for this repo only to save
+   tokens. Don't install or toggle anything from kickoff itself.
 
 ## 5. Finish
 
