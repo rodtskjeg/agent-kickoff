@@ -5,7 +5,7 @@
     "url": "https://github.com/rodtskjeg"
   },
   "metadata": {
-    "description": "Your coding agent interviews you before it builds: project onboarding, task briefs and a session-start workflow router for Claude Code and Codex."
+    "description": "Your coding agent asks the right questions before it works: a start menu, task intake for any task, project onboarding, coding briefs and a tool advisor that keeps only the plugins a repo needs. For Claude Code and Codex."
   },
   "plugins": [
     {

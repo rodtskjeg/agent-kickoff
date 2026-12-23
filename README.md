@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/cover.png" alt="agent-kickoff: your coding agent interviews you before it builds" width="100%">
+  <img src="docs/assets/cover.png" alt="agent-kickoff: your coding agent asks the right questions before it works" width="100%">
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>Your coding agent interviews you before it builds, and picks the right workflow for every task.</b><br>
+  <b>Your coding agent asks the right questions before it works, and keeps only the tools your repo needs.</b><br>
   A start menu, task intake for any kind of work, project onboarding, coding briefs and a token-saving tool advisor for <b>Claude Code</b>, <b>OpenAI Codex</b> and the <b>claude.ai</b> app.
 </p>
 
