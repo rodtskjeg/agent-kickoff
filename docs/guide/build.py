@@ -30,7 +30,7 @@ cover = """
       <tr><td>Review</td><td>A second session or <code>/code-review</code>, never the session that wrote the code</td></tr>
       <tr><td>Keep CLAUDE.md lean</td><td>Under about 200 lines: commands, gotchas, decisions. Run <code>/init</code>, then prune</td></tr>
       <tr><td>Tune the cost</td><td><code>/effort</code> (low to max), <code>/model</code>, <code>/usage</code></td></tr>
-      <tr><td>Automate it</td><td>Session hook + <code>/kickoff</code> (new repo) + <code>/brief</code> (each task) + deny rules</td></tr>
+      <tr><td>Automate it</td><td>Session hook + <code>intake</code> (any task) + <code>kickoff</code> (new repo) + <code>brief</code> (coding spec) + <code>stack</code> (save tokens) + deny rules</td></tr>
       <tr><td>Keep learning</td><td><code>/output-style</code> Explanatory or Learning; ask "what could break?"</td></tr>
     </table>
     <p class="legend">Labels used in this guide:
@@ -63,7 +63,7 @@ RU = [
 ("Under about 200 lines: commands, gotchas, decisions. Run <code>/init</code>, then prune","Меньше ~200 строк: команды, подводные камни, решения. <code>/init</code>, затем сократить"),
 ("Tune the cost","Управляйте стоимостью"),("(low to max)","(от low до max)"),
 ("Keep learning","Продолжайте учиться"),
-("Automate it","Автоматизируйте"),("Session hook + <code>/kickoff</code> (new repo) + <code>/brief</code> (each task) + deny rules","Хук сессии + <code>/kickoff</code> (новый репозиторий) + <code>/brief</code> (каждая задача) + правила запрета"),
+("Automate it","Автоматизируйте"),("Session hook + <code>intake</code> (any task) + <code>kickoff</code> (new repo) + <code>brief</code> (coding spec) + <code>stack</code> (save tokens) + deny rules","Хук сессии + <code>intake</code> (любая задача) + <code>kickoff</code> (новый репозиторий) + <code>brief</code> (спецификация) + <code>stack</code> (экономия токенов) + правила запрета"),
 ("<code>/output-style</code> Explanatory or Learning; ask \"what could break?\"","<code>/output-style</code> Explanatory или Learning; спрашивайте «что может сломаться?»"),
 ("Labels used in this guide:","Метки в этом руководстве:"),("Anthropic docs ·","документация Anthropic ·"),
 ("synthesis ·","вывод автора ·"),("secondary or unconfirmed","вторичный или неподтверждённый источник"),

@@ -136,13 +136,18 @@ The practices above only help if you apply them every time. [agent-kickoff](http
 
 | Part | What it does | How reliable |
 |---|---|---|
-| Session-start hook | On every new or cleared session, adds a short note asking the agent to name the task type, suggest the workflow and give a model and effort line. In a git repo you have not onboarded to, it also asks the agent to offer the kickoff skill | Always runs; the tool runs it, not the model |
+| Session-start hook | On every new or cleared session, adds a short note with a start menu (full for your first 5 sessions, then one line) and routing rules: name the task type, offer intake when the goal is unclear, name a fitting tool, recommend a model and effort. In a git repo you have not onboarded to, it also asks the agent to offer the kickoff skill | Always runs; the tool runs it, not the model |
 | `kickoff` skill | Looks at the repo (read-only), asks 2–3 short rounds of questions, shows a workflow table with the repo's real commands, offers a memory file and secret-file rules, then marks the repo as onboarded | Runs when you start it |
 | `brief` skill | Interviews you until goal, scope and a runnable "done" check are clear, writes SPEC.md for features, then hands over to the right workflow | Runs when you start it, or when the agent matches the description |
+| `intake` skill | For any task, not only code. Checks what it already knows, then goes ahead, states an assumption, asks up to 4 multiple-choice questions per round, or confirms a risky step. Restates the goal and waits for your yes, then follows a playbook (lookup, research, writing, decision, learning, coding, planning) | Runs when you start it, or when the agent matches the description |
+| `about-me` skill | A one-time profile interview. Saves about 25 lines to your global CLAUDE.md or AGENTS.md after your OK | Runs when you start it |
+| `stack` skill | Shows what each plugin costs in tokens per session and proposes what to disable, add or keep. After your yes it switches plugins for this repo only; you can undo it | Runs when you start it |
 | Deny rules (optional) | Claude Code: blocks reading `.env` files and `git push --force` | Enforced in every permission mode |
 | Task intake rules (optional) | Adds the "when to ask, when to stop asking" rules to your global CLAUDE.md or AGENTS.md | Followed most of the time |
 
-**How a session goes.** The agent cannot write first, so the onboarding appears in its first reply, whatever you type. Even "hi" gets a short menu of task types. For a real task, the agent names the type, suggests the workflow in 2–4 lines and suggests the brief skill when the goal or "done" check is unclear.
+**How a session goes.** The agent cannot write first, so the onboarding appears in its first reply. If you only say "hi", you get the start menu, which lists only what is relevant: about-me while you have no profile, kickoff in a repo that is new to you, stack inside a git repo. For a real task, the agent starts with one or two lines of routing and offers intake when the goal, scope or "done" check is unclear. Quick questions are just answered.
+
+**Saving tokens.** Every enabled plugin adds text to every session, whether you use it or not. The stack skill measures that cost and disables what a repo does not need through Claude Code's `local` scope, so your global setup stays as it is. Its catalog of 10 suggested tools states what each one installs, and a weekly check flags tools that are archived, unlicensed or inactive. Changes apply from the next session or after `/reload-plugins`.
 
 **Install.** Claude Code: `/plugin marketplace add rodtskjeg/agent-kickoff`, then `/plugin install agent-kickoff@agent-kickoff`. Codex or a manual install: clone the repo and run `./install.sh` (`--dry-run` shows the changes first). In Codex, run `/hooks` once and trust the hook. See the README for details.
 
