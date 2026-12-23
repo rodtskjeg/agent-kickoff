@@ -1,0 +1,443 @@
+{
+  "catalog_version": 1,
+  "verified": "2026-12-23",
+  "note": "Install commands are copied from each project's own README on the verified date. Conditions: files>=N, docs>=N, lang:X, framework:X, file:NAME (exists in repo root), web_ui, code, any. A list means any one condition is enough. 'fit' is for the agent's judgement when no signal can decide.",
+  "tools": [
+    {
+      "id": "graphify",
+      "name": "Graphify",
+      "repo": "Graphify-Labs/graphify",
+      "license": "Apache-2.0",
+      "category": "understand-code",
+      "what": "Turns code, docs, SQL schemas and PDFs into a knowledge graph the agent can query instead of re-reading files, which saves tokens on big repos.",
+      "use_when": [
+        "files>=300",
+        "docs>=30"
+      ],
+      "fit": "Large or unfamiliar repos, or repos with many docs.",
+      "skip_when": "Small repos; Understand-Anything already covers the need.",
+      "overlaps": [
+        "understand-anything"
+      ],
+      "adds": {
+        "hooks": "Claude Code: a hook before search-style tool calls",
+        "mcp": "optional",
+        "network": "Code is parsed locally (offline). Docs, PDFs and images are sent to your AI model for extraction.",
+        "background_service": "no",
+        "requires": "Python 3.11+ and uv (or pipx)"
+      },
+      "detect": {
+        "commands": [
+          "graphify"
+        ],
+        "skills": [
+          "graphify"
+        ],
+        "plugin_ids": []
+      },
+      "install": {
+        "claude": [
+          "uv tool install graphifyy",
+          "graphify install"
+        ],
+        "codex": [
+          "uv tool install graphifyy",
+          "graphify install --platform codex"
+        ]
+      },
+      "warning": "The package name is graphifyy, with two y's. Use exactly this command.",
+      "docs": "https://github.com/Graphify-Labs/graphify"
+    },
+    {
+      "id": "understand-anything",
+      "name": "Understand-Anything",
+      "repo": "KnowifyLab/Understand-Anything",
+      "license": "MIT",
+      "category": "understand-code",
+      "what": "Interactive knowledge graph of a codebase, guided tours, onboarding guides and diff explanations.",
+      "use_when": [
+        "files>=100"
+      ],
+      "fit": "Learning a new codebase or onboarding others to it.",
+      "skip_when": "Small repos or repos you already know well.",
+      "overlaps": [
+        "graphify"
+      ],
+      "adds": {
+        "hooks": "SessionStart and PostToolUse; optional git post-commit hook with --auto-update",
+        "mcp": "optional",
+        "network": "Analysis runs through your agent's model.",
+        "background_service": "no",
+        "always_on_tokens_measured": 1148
+      },
+      "detect": {
+        "commands": [],
+        "skills": [],
+        "plugin_ids": [
+          "understand-anything@understand-anything"
+        ]
+      },
+      "install": {
+        "claude": [
+          "/plugin marketplace add KnowifyLab/Understand-Anything",
+          "/plugin install understand-anything@understand-anything"
+        ],
+        "codex": []
+      },
+      "docs": "https://github.com/KnowifyLab/Understand-Anything"
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "repo": "upstash/context7",
+      "license": "MIT",
+      "category": "docs",
+      "what": "Gives the agent up-to-date documentation for the libraries and frameworks you use.",
+      "use_when": [
+        "framework:next",
+        "framework:react",
+        "framework:vue",
+        "framework:svelte",
+        "framework:angular",
+        "framework:flutter",
+        "framework:django",
+        "framework:fastapi",
+        "framework:nestjs",
+        "framework:supabase"
+      ],
+      "fit": "Projects on fast-moving frameworks where the model's training data may be out of date.",
+      "skip_when": "Plain scripts or stable stacks.",
+      "overlaps": [],
+      "adds": {
+        "hooks": "no",
+        "mcp": "optional (you choose CLI+skill or MCP during setup)",
+        "network": "Queries context7.com; setup signs in with OAuth and creates an API key.",
+        "background_service": "no",
+        "requires": "Node.js 22.13+"
+      },
+      "detect": {
+        "commands": [
+          "ctx7"
+        ],
+        "skills": [
+          "context7"
+        ],
+        "plugin_ids": []
+      },
+      "install": {
+        "claude": [
+          "npx ctx7 setup --claude"
+        ],
+        "codex": [
+          "npx ctx7 setup"
+        ]
+      },
+      "uninstall": "npx ctx7 remove",
+      "docs": "https://github.com/upstash/context7"
+    },
+    {
+      "id": "serena",
+      "name": "Serena",
+      "repo": "oraios/serena",
+      "license": "GPL-3.0-or-later (the serena-agent package; SolidLSP part is MIT)",
+      "category": "understand-code",
+      "what": "Semantic code search and editing tools (symbols, references) through a local MCP server, like an IDE for the agent.",
+      "use_when": [
+        "files>=800"
+      ],
+      "fit": "Very large codebases in typed languages where text search gets noisy.",
+      "skip_when": "Small or medium repos; it adds an MCP server and setup.",
+      "overlaps": [
+        "graphify"
+      ],
+      "adds": {
+        "hooks": "no",
+        "mcp": "yes (local MCP server)",
+        "network": "Runs locally.",
+        "background_service": "MCP server started by your client",
+        "requires": "uv, Python 3.13"
+      },
+      "detect": {
+        "commands": [
+          "serena"
+        ],
+        "skills": [],
+        "plugin_ids": []
+      },
+      "install": {
+        "claude": [
+          "uv tool install -p 3.13 serena-agent",
+          "Then follow the Claude Code client setup in Serena's documentation (linked from its README)."
+        ],
+        "codex": [
+          "uv tool install -p 3.13 serena-agent",
+          "Then follow the Codex client setup in Serena's documentation (linked from its README)."
+        ]
+      },
+      "docs": "https://github.com/oraios/serena"
+    },
+    {
+      "id": "claude-mem",
+      "name": "claude-mem",
+      "repo": "thedotmack/claude-mem",
+      "license": "Apache-2.0",
+      "category": "memory",
+      "what": "Captures what the agent does across sessions and brings relevant past work back into new sessions.",
+      "use_when": [],
+      "fit": "Long-running projects where you often re-explain past work. Heavier than the other tools: suggest only when the user asks for memory across sessions.",
+      "skip_when": "Short projects; users who prefer a written CLAUDE.md or SPEC.md as memory.",
+      "overlaps": [],
+      "adds": {
+        "hooks": "yes, several lifecycle hooks",
+        "mcp": "no",
+        "network": "Optional cloud sync to cmem.ai (off unless you enable it).",
+        "background_service": "yes: a local worker service (HTTP API) with an SQLite database"
+      },
+      "detect": {
+        "commands": [],
+        "skills": [],
+        "plugin_ids": [
+          "claude-mem@claude-mem",
+          "claude-mem@thedotmack"
+        ]
+      },
+      "install": {
+        "claude": [
+          "/plugin marketplace add thedotmack/claude-mem",
+          "/plugin install claude-mem"
+        ],
+        "codex": []
+      },
+      "docs": "https://github.com/thedotmack/claude-mem"
+    },
+    {
+      "id": "caveman",
+      "name": "caveman",
+      "repo": "JuliusBrussee/caveman",
+      "license": "Apache-2.0",
+      "category": "tokens",
+      "what": "Much shorter answers, so fewer output tokens.",
+      "use_when": [],
+      "fit": "Users whose profile prefers short answers or who watch token spend. Not while learning a codebase: short answers explain less.",
+      "skip_when": "The user wants explanations or is learning.",
+      "overlaps": [],
+      "adds": {
+        "hooks": "no (plugin route installs the skill only)",
+        "mcp": "no",
+        "network": "The plugin/skill: none. The separate CLI and proxy send usage statistics by default (commands, token counts, install ID, OS, IP).",
+        "background_service": "no (the optional proxy is one)"
+      },
+      "detect": {
+        "commands": [],
+        "skills": [
+          "caveman"
+        ],
+        "plugin_ids": [
+          "caveman@caveman"
+        ]
+      },
+      "install": {
+        "claude": [
+          "/plugin marketplace add JuliusBrussee/caveman",
+          "/plugin install caveman@caveman"
+        ],
+        "codex": []
+      },
+      "warning": "Recommend the plugin route. The npx CLI/proxy sends usage statistics by default.",
+      "docs": "https://github.com/JuliusBrussee/caveman"
+    },
+    {
+      "id": "superpowers",
+      "name": "superpowers",
+      "repo": "obra/superpowers",
+      "license": "MIT",
+      "category": "method",
+      "what": "A working method as skills: brainstorming, plans, test-driven development, systematic debugging, code review.",
+      "use_when": [
+        "code"
+      ],
+      "fit": "Coding projects where you want a disciplined plan, test and review loop.",
+      "skip_when": "Non-coding work; overlaps with addyosmani/agent-skills.",
+      "overlaps": [
+        "agent-skills"
+      ],
+      "adds": {
+        "hooks": "SessionStart",
+        "mcp": "no",
+        "network": "no",
+        "background_service": "no",
+        "always_on_tokens_measured": 848
+      },
+      "detect": {
+        "commands": [],
+        "skills": [],
+        "plugin_ids": [
+          "superpowers@claude-plugins-official",
+          "superpowers@superpowers-marketplace"
+        ]
+      },
+      "install": {
+        "claude": [
+          "/plugin install superpowers@claude-plugins-official"
+        ],
+        "codex": []
+      },
+      "docs": "https://github.com/obra/superpowers"
+    },
+    {
+      "id": "agent-skills",
+      "name": "agent-skills (Addy Osmani)",
+      "repo": "addyosmani/agent-skills",
+      "license": "MIT",
+      "category": "method",
+      "what": "Engineering skills across the whole cycle: specs, planning, TDD, review, security, performance, shipping.",
+      "use_when": [
+        "code"
+      ],
+      "fit": "Coding projects, especially if you use both Claude Code and Codex.",
+      "skip_when": "If superpowers is already installed, pick one method to avoid overlap.",
+      "overlaps": [
+        "superpowers"
+      ],
+      "adds": {
+        "hooks": "see repository",
+        "mcp": "no",
+        "network": "no",
+        "background_service": "no"
+      },
+      "detect": {
+        "commands": [],
+        "skills": [],
+        "plugin_ids": [
+          "agent-skills@addy-agent-skills",
+          "agent-skills@agent-skills"
+        ]
+      },
+      "install": {
+        "claude": [
+          "/plugin marketplace add addyosmani/agent-skills",
+          "/plugin install agent-skills@addy-agent-skills"
+        ],
+        "codex": [
+          "codex plugin marketplace add addyosmani/agent-skills",
+          "codex plugin add agent-skills@agent-skills"
+        ]
+      },
+      "docs": "https://github.com/addyosmani/agent-skills"
+    },
+    {
+      "id": "repomix",
+      "name": "Repomix",
+      "repo": "yamadashy/repomix",
+      "license": "MIT",
+      "category": "context",
+      "what": "Packs a repository into one AI-friendly file, for example to give a whole repo to the claude.ai app.",
+      "use_when": [],
+      "fit": "When the user wants to discuss a repo in a chat app that cannot read files.",
+      "skip_when": "Inside Claude Code or Codex, which read the repo directly.",
+      "overlaps": [],
+      "adds": {
+        "hooks": "no",
+        "mcp": "optional",
+        "network": "no",
+        "background_service": "no"
+      },
+      "detect": {
+        "commands": [
+          "repomix"
+        ],
+        "skills": [],
+        "plugin_ids": [
+          "repomix-commands@repomix",
+          "repomix-explorer@repomix",
+          "repomix-mcp@repomix"
+        ]
+      },
+      "install": {
+        "claude": [
+          "brew install repomix (or run without installing: npx repomix)"
+        ],
+        "codex": [
+          "brew install repomix (or run without installing: npx repomix)"
+        ]
+      },
+      "docs": "https://github.com/yamadashy/repomix"
+    },
+    {
+      "id": "ccusage",
+      "name": "ccusage",
+      "repo": "ccusage/ccusage",
+      "license": "MIT",
+      "category": "cost",
+      "what": "Reports your token usage and cost from local logs, by day, month and session.",
+      "use_when": [],
+      "fit": "When the user asks about spend or wants to see the effect of disabling heavy tools.",
+      "skip_when": "",
+      "overlaps": [],
+      "adds": {
+        "hooks": "no",
+        "mcp": "no",
+        "network": "no",
+        "background_service": "no"
+      },
+      "detect": {
+        "commands": [
+          "ccusage"
+        ],
+        "skills": [],
+        "plugin_ids": []
+      },
+      "install": {
+        "claude": [
+          "npx ccusage@latest (runs without installing)"
+        ],
+        "codex": [
+          "npx ccusage@latest (runs without installing)"
+        ]
+      },
+      "docs": "https://github.com/ccusage/ccusage"
+    }
+  ],
+  "plugin_relevance": [
+    {
+      "plugin_id": "vercel@claude-plugins-official",
+      "relevant_when": [
+        "framework:next",
+        "framework:vercel",
+        "file:vercel.json"
+      ],
+      "why": "Vercel deployment and platform skills"
+    },
+    {
+      "plugin_id": "ui-ux-pro-max@ui-ux-pro-max-skill",
+      "relevant_when": [
+        "web_ui",
+        "framework:flutter",
+        "framework:react-native"
+      ],
+      "why": "Web and mobile UI design"
+    },
+    {
+      "plugin_id": "frontend-design@claude-plugins-official",
+      "relevant_when": [
+        "web_ui",
+        "framework:flutter"
+      ],
+      "why": "Frontend and UI design"
+    },
+    {
+      "plugin_id": "understand-anything@understand-anything",
+      "relevant_when": [
+        "files>=100"
+      ],
+      "why": "Codebase understanding for non-trivial repos"
+    },
+    {
+      "plugin_id": "superpowers@claude-plugins-official",
+      "relevant_when": [
+        "code"
+      ],
+      "why": "Coding method"
+    }
+  ]
+}
